@@ -1,0 +1,10 @@
+# "Provisioning" = Grafana config as files instead of clicking in the UI.
+# Installed to /etc/grafana/provisioning/datasources/
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus-charging
+    type: prometheus
+    access: proxy            # Grafana's server talks to Prometheus, not your browser
+    url: http://localhost:9090
+    isDefault: true

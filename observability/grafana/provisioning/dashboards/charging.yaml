@@ -1,0 +1,10 @@
+# Tells Grafana to load every dashboard JSON file from a folder.
+# Installed to /etc/grafana/provisioning/dashboards/
+apiVersion: 1
+providers:
+  - name: charging
+    folder: Telecom Charging
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards

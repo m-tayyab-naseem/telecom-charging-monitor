@@ -1,0 +1,14 @@
+# Installed to /etc/logrotate.d/charging by deploy/install.sh
+# rotate 7 = keep one week; delaycompress = yesterday stays uncompressed for easy grep
+# Test it:   sudo logrotate -d /etc/logrotate.d/charging   (dry run)
+# Force it:  sudo logrotate -f /etc/logrotate.d/charging
+/var/log/charging/*.log {
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 charging charging
+    su charging charging
+}

@@ -1,0 +1,35 @@
+# systemd unit for the charging API
+# Installed to /etc/systemd/system/charging-api.service by deploy/install.sh
+#
+#   sudo systemctl status charging-api
+#   sudo systemctl restart charging-api
+#   journalctl -u charging-api -f
+
+[Unit]
+Description=Telecom Charging API (simulated OCS)
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=simple
+User=charging
+Group=charging
+WorkingDirectory=/opt/charging/app
+EnvironmentFile=/etc/charging/charging.env
+# 1 process with 4 threads: Prometheus counters live in process memory, so one
+# process keeps them simple (multiple processes would each have their own counts)
+ExecStart=/opt/charging/venv/bin/gunicorn --workers 1 --threads 4 --bind ${APP_HOST}:${APP_PORT} app:app
+
+# Restart whenever the process stops, unless an admin runs "systemctl stop"
+Restart=always
+RestartSec=5
+
+# Basic hardening: the service cannot gain root or write outside its log dir
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/log/charging
+
+[Install]
+WantedBy=multi-user.target

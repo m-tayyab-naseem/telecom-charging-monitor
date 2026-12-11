@@ -1,0 +1,23 @@
+# Monitoring schedule. Install with:
+#   (crontab -l 2>/dev/null; cat monitoring/crontab.example) | crontab -
+#
+# Cron starts with a tiny PATH, so we set one. Note: cron does NOT expand
+# variables on these NAME=value lines, but $HOME inside a command works
+# (the command runs through /bin/sh, and cron sets HOME for you).
+PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+
+# ┌──────── minute (0-59)       */5 = every 5 minutes
+# │ ┌────── hour (0-23)
+# │ │ ┌──── day of month (1-31)
+# │ │ │ ┌── month (1-12)
+# │ │ │ │ ┌ day of week (0 = Sunday)
+# │ │ │ │ │
+*/5  * * * *  $HOME/telecom-charging-monitor/monitoring/health_check.sh  > /var/log/charging-monitor/health_latest.txt 2>&1
+*/15 * * * *  $HOME/telecom-charging-monitor/monitoring/txn_report.sh 15 > /var/log/charging-monitor/txn_latest.txt    2>&1
+*/10 * * * *  $HOME/telecom-charging-monitor/monitoring/net_check.sh     > /var/log/charging-monitor/net_latest.txt    2>&1
+
+# Optional: keep light traffic flowing so there is always something to monitor
+*    * * * *  $HOME/telecom-charging-monitor/tools/traffic_gen.sh 2 50   > /dev/null 2>&1
+
+# Step 5: publish DB + monitoring results as Prometheus metrics, every minute
+*    * * * *  $HOME/telecom-charging-monitor/monitoring/export_metrics.sh > /dev/null 2>&1
